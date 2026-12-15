@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#646464">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Color³</title>
+<style>
+  :root { --fg: rgb(200, 200, 200); --bg: rgb(100, 100, 100); }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden; background: var(--bg);
+    position: fixed; inset: 0; touch-action: none; overscroll-behavior: none;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: Arial, Helvetica, sans-serif; font-weight: bold;
+  }
+  canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #pops { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .pop {
+    position: absolute; transform: translate(-50%, -50%); color: var(--bg);
+    font-size: 34px; text-shadow: 0 0 0 var(--fg), 2px 2px 0 var(--fg), -2px -2px 0 var(--fg), 2px -2px 0 var(--fg), -2px 2px 0 var(--fg);
+    animation: pop .7s cubic-bezier(.2, 1.4, .4, 1) forwards;
+  }
+  .pop.big { font-size: 54px; }
+  @keyframes pop {
+    0% { transform: translate(-50%, -50%) scale(.2); opacity: 1; }
+    25% { transform: translate(-50%, -90%) scale(1.25); opacity: 1; }
+    100% { transform: translate(-50%, -190%) scale(1); opacity: 0; }
+  }
+  #mute {
+    position: absolute; left: calc(10px + env(safe-area-inset-left)); bottom: calc(10px + env(safe-area-inset-bottom));
+    width: 34px; height: 34px; border: 0; padding: 0; border-radius: 0;
+    background: none; color: var(--fg); font: bold 24px Arial, sans-serif; opacity: .6;
+  }
+  #mute.off { text-decoration: line-through; opacity: .3; }
+  #rotate {
+    position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    background: var(--bg); color: var(--fg); font-size: 28px; text-align: center;
+  }
+  #rotate.on { display: flex; }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="pops"></div>
+<button id="mute" aria-label="Toggle sound">♪</button>
+<div id="rotate">ROTATE TO PORTRAIT</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
