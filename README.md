@@ -10,7 +10,7 @@ rules, now inside a box you hold in your hand.
 - Eat the things. A new one appears when the countdown on the floor hits zero, a little faster each time.
 - Five things alive at once and you lose.
 - Eating quickly builds a combo worth up to +5 per thing. The cube shrinks as it eats.
-- Every 8 things a power-up appears for 7 seconds:
+- Every 6 things a power-up appears for 7 seconds:
 
 | Power-up | Effect |
 |----------|--------|

@@ -7,29 +7,29 @@ const D = 2.4; // box depth
 const EZ = 12; // eye distance from the box opening
 const MAX_TILT = Math.sin((28 * Math.PI) / 180); // tilt that gives full acceleration
 const DEAD = 0.06; // tilt below this counts as flat
-const GRAV = 30;
-const DRAG = 2.4;
-const BOUNCE = 0.5;
+const GRAV = 44;
+const DRAG = 2.6;
+const BOUNCE = 0.72;
 
 const SIZE0 = 1.4; // player size at the start
 const SIZE_MIN = 0.45;
 const SHRINK = 0.01; // per thing eaten
 
 const THING = 0.3;
-const THING_SPEED = 3;
+const THING_SPEED = 4.2;
 const DANGER = 2.5; // things flee inside this radius
 const MAX_THINGS = 5; // this many alive = game over
 
-const FIRST_SPAWN = 2.5;
-const INTERVAL0 = 2.4;
-const INTERVAL_STEP = 0.03;
-const INTERVAL_MIN = 0.85;
-const TELEGRAPH = 0.8;
+const FIRST_SPAWN = 1.2;
+const INTERVAL0 = 1.7;
+const INTERVAL_STEP = 0.02;
+const INTERVAL_MIN = 0.7;
+const TELEGRAPH = 0.6;
 
 const COMBO_WINDOW = 1.3;
 const COMBO_MAX = 5;
 
-const POWER_EVERY = 8; // things eaten between power-ups
+const POWER_EVERY = 6; // things eaten between power-ups
 const POWER_LIFE = 7; // seconds a power-up stays on the floor
 const POWER_TIME = 5; // seconds SLOW and MAGNET last
 const POWERS = ['bomb', 'slow', 'magnet', 'big'];
@@ -66,7 +66,7 @@ const matBox = new THREE.MeshLambertMaterial();
 const matNeonFlat = new THREE.MeshBasicMaterial();
 const matNeonSide = new THREE.MeshBasicMaterial();
 const matNeon = [matNeonSide, matNeonSide, matNeonSide, matNeonSide, matNeonFlat, matNeonFlat]; // box faces: sides, then top
-const matTrail = new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+const matWall = new THREE.MeshLambertMaterial();
 
 const ambient = new THREE.AmbientLight(0xffffff, 1.5);
 const sun = new THREE.DirectionalLight(0xffffff, 1.1);
@@ -89,7 +89,7 @@ const floor = new THREE.Mesh(planeGeo, matBox);
 floor.receiveShadow = true;
 scene.add(floor);
 const walls = [0, 1, 2, 3].map(() => {
-  const wall = new THREE.Mesh(planeGeo, matBox);
+  const wall = new THREE.Mesh(planeGeo, matWall);
   wall.receiveShadow = true;
   scene.add(wall);
   return wall;
@@ -126,14 +126,6 @@ particleMesh.count = 0;
 scene.add(particleMesh);
 const pData = new Float32Array(PARTICLES * 8); // x y z vx vy vz size life
 let pCount = 0;
-
-const TRAIL = 26;
-const trailMesh = new THREE.InstancedMesh(planeGeo, matTrail, TRAIL);
-trailMesh.frustumCulled = false;
-scene.add(trailMesh);
-const trail = Array.from({ length: TRAIL }, () => ({ x: 0, y: 0, size: 0, age: 9 }));
-let trailHead = 0;
-let trailTimer = 0;
 
 const pickupMesh = new THREE.Mesh(planeGeo, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
 pickupMesh.visible = false;
@@ -316,6 +308,7 @@ function updateColors(dt) {
   neonColor.setRGB(neon[0], neon[1], neon[2], THREE.SRGBColorSpace);
   matNeonFlat.color.copy(neonColor);
   matNeonSide.color.copy(neonColor).multiplyScalar(0.45);
+  matWall.color.copy(neonColor).multiplyScalar(0.5);
   pickupMesh.material.color.copy(neonColor);
   matBox.color.setRGB((bg[0] / 255) * 0.6, (bg[1] / 255) * 0.6, (bg[2] / 255) * 0.6, THREE.SRGBColorSpace);
   for (const light of glow) light.color.copy(neonColor).lerp(WHITE, 0.35);
@@ -464,26 +457,6 @@ function updateParticles(dt) {
   }
   particleMesh.count = pCount;
   particleMesh.instanceMatrix.needsUpdate = true;
-}
-
-function updateTrail(dt) {
-  trailTimer -= dt;
-  if (G.state === 'play' && trailTimer <= 0 && Math.hypot(P.vx, P.vy) > 3) {
-    trailTimer = 0.018;
-    Object.assign(trail[trailHead], { x: P.x, y: P.y, size: P.size, age: 0 });
-    trailHead = (trailHead + 1) % TRAIL;
-  }
-  trail.forEach((t, i) => {
-    t.age += dt;
-    dummy.position.set(t.x, t.y, -D + 0.015);
-    dummy.rotation.set(0, 0, 0);
-    dummy.scale.set(t.size, t.size, 1);
-    dummy.updateMatrix();
-    trailMesh.setMatrixAt(i, dummy.matrix);
-    trailMesh.setColorAt(i, haloColor.copy(neonColor).multiplyScalar(0.045 * Math.max(0, 1 - t.age / 0.45)));
-  });
-  trailMesh.instanceMatrix.needsUpdate = true;
-  trailMesh.instanceColor.needsUpdate = true;
 }
 
 // ---------------------------------------------------------------- game
@@ -851,7 +824,6 @@ function frame(now) {
   if (G.state === 'play') updatePlay(sim);
   else if (G.state === 'over') { G.overT += dt; updateThings(sim, 1); }
   updateParticles(sim);
-  updateTrail(sim);
   render(dt, now);
 }
 
