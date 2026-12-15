@@ -32,6 +32,9 @@ const COMBO_MAX = 5;
 const POWER_EVERY = 6; // things eaten between power-ups
 const POWER_LIFE = 7; // seconds a power-up stays on the floor
 const POWER_TIME = 5; // seconds SLOW and MAGNET last
+const SPEED_EVERY = 5; // points between speed-ups
+const SPEED_STEP = 0.06;
+const SPEED_STEPS_MAX = 12;
 const POWERS = ['bomb', 'slow', 'magnet', 'big'];
 
 const PX = 52; // HUD canvas pixels per world unit
@@ -511,6 +514,7 @@ function eat(thing) {
   G.combo = G.time - G.lastEat < COMBO_WINDOW ? G.combo + 1 : 1;
   G.lastEat = G.time;
   const gain = Math.min(G.combo, COMBO_MAX);
+  const level = Math.floor(G.score / SPEED_EVERY);
   G.score += gain;
   G.eats++;
   P.size = Math.max(SIZE_MIN, P.size - SHRINK);
@@ -523,6 +527,10 @@ function eat(thing) {
   fx.flash = 1; fx.flashX = thing.x; fx.flashY = thing.y;
   navigator.vibrate?.(12);
   pop(gain > 1 ? `+${gain}` : '+1', thing.x, thing.y, gain >= 3);
+  if (Math.floor(G.score / SPEED_EVERY) > level && level < SPEED_STEPS_MAX) {
+    pop('SPEED UP!', 0, H * 0.25, true);
+    sound.power();
+  }
   if (G.eats % POWER_EVERY === 0 && !G.pickup) spawnPickup();
 }
 
@@ -622,7 +630,7 @@ function updateThings(dt, speedMul) {
 
 function updatePlay(dt) {
   G.time += dt;
-  const speedMul = 1 + Math.min(G.score, 80) / 160;
+  const speedMul = 1 + Math.min(Math.floor(G.score / SPEED_EVERY), SPEED_STEPS_MAX) * SPEED_STEP;
   G.slow = Math.max(0, G.slow - dt);
   G.magnet = Math.max(0, G.magnet - dt);
   sound.slow = G.slow > 0;
